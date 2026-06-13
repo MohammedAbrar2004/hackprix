@@ -1,0 +1,215 @@
+��# HiveNet
+
+A multi-bot intelligence platform combining financial management, logistics/supply chain intelligence, and HR into a single unified React frontend backed by two FastAPI services sharing a PostgreSQL database.
+
+## What's Inside
+
+| Service | Description | Port |
+|---|---|---|
+| **FinBot** | Financial management — invoices, transactions, forecasting, AI chat assistant | 8000 |
+| **LogBot** | Logistics intelligence — inventory, demand forecasting (LightGBM/ETS), supply chain alerts | 8001 |
+| **HrBot** | HR service (frontend scaffold| 5000 |
+| **hivenet-unified** | Single React SPA hosting all three bots via a sidebar bot-switcher | 5173 |
+
+FinBot and LogBot share the same PostgreSQL database. The `inventory` table is the integration point — FinBot owns `quantity` and `unit_price`, LogBot writes `reorder_point`, `safety_stock`, `eoq`, and `warehouse_location`.
+
+---
+
+## Prerequisites
+
+Make sure the following are installed before you begin:
+
+- **Python 3.10+**
+- **Node.js 18+** and **npm**
+- **PostgreSQL** with the **pgvector** extension — or a [Neon](https://neon.tech) cloud database (recommended)
+- **Tesseract OCR** — for FinBot's bill scanning feature
+  - Windows: install from [UB Mannheim](https://github.com/UB-Mannheim/tesseract/wikito `C:\Program Files\Tesseract-OCR\`
+  - macOS: `brew install tesseract`
+
+---
+
+## Setup After Cloning
+
+### 1. Clone the repo
+
+```bash
+git clone https://github.com/SyedAtif04/HiveNet.git
+cd HiveNet
+```
+
+---
+
+### 2. Set up FinBot
+
+```bash
+cd finbot
+
+# Create and activate virtual environment
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+# macOS/Linux
+source venv/bin/activate
+
+# Install all dependencies from the root requirements file
+pip install -r ../requirements.txt
+
+# Download spaCy language model (run once)
+python -m spacy download en_core_web_sm
+```
+
+Create a `.env` file inside `finbot/`:
+
+```env
+DATABASE_URL=postgresql://your_user:your_password@your_host/your_db
+```
+
+---
+
+### 3. Set up LogBot
+
+```bash
+cd ../logbot
+
+# Create and activate virtual environment
+python -m venv env
+
+# Windows
+env\Scripts\activate
+# macOS/Linux
+source env/bin/activate
+
+# Install all dependencies from the root requirements file
+pip install -r ../requirements.txt
+
+# Download spaCy language model (run once)
+python -m spacy download en_core_web_sm
+```
+
+Create a `.env` file inside `logbot/`:
+
+```env
+DATABASE_URL=postgresql://your_user:your_password@your_host/your_db
+```
+
+> Both `.env` files must point to the **same database** so the shared `inventory` table works correctly.
+
+---
+
+### 4. Set up the Frontend
+
+```bash
+cd ../hivenet-unified
+npm install
+```
+
+---
+
+## Running the Project
+
+Open four terminals and run each of the following:
+
+### Terminal 1 — FinBot
+
+```bash
+cd finbot
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # macOS/Linux
+uvicorn app.main:app --reload --port 8000
+```
+
+### Terminal 2 — LogBot
+
+```bash
+cd logbot
+env\Scripts\activate           # Windows
+# source env/bin/activate      # macOS/Linux
+uvicorn prisma_backend.main:app --reload --port 8001
+```
+
+### Terminal 3 — Frontend
+
+```bash
+cd hivenet-unified
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173) in your browser.
+
+---
+
+## Database Setup
+
+Both backends auto-create their tables on first startup via SQLAlchemy `create_all()`. No manual migrations needed.
+
+If you are using a fresh PostgreSQL instance or Neon, enable the pgvector extension once:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+---
+
+## LogBot ML Pipeline (Optional)
+
+The demand forecasting pipeline is triggered via the Forecasts page in the UI, or directly via CLI:
+
+```bash
+cd logbot/prisma_forecast
+
+# Train
+python src/cli_new.py train --data data/prisma_dataset.csv --feature-select --group-by material
+
+# Predict (90-day horizon)
+python src/cli_new.py predict --input data/prisma_dataset.csv --horizon 90 --history-days 90 --n-bootstrap 100
+```
+
+---
+
+## Requirements
+
+All Python dependencies are in the root `requirements.txt`, organised by service. Install them into each service's own virtual environment as shown in the setup steps above.
+
+Key packages per service:
+
+| Service | Key packages |
+|---|---|
+| FinBot | `fastapi`, `sqlalchemy`, `pgvector`, `sentence-transformers`, `spacy`, `prophet`, `pytesseract` |
+| LogBot API | `fastapi`, `sqlalchemy`, `scipy`, `scikit-learn`, `sentence-transformers`, `spacy` |
+| LogBot ML | `lightgbm`, `pandas`, `scikit-learn`, `prophet` |
+| Frontend | `react`, `vite`, `tailwindcss`, `chart.js` |
+
+---
+
+## Project Structure
+
+```
+HiveNet/
+├── requirements.txt             # Consolidated Python dependencies
+├── finbot/                      # FinBot FastAPI service
+│   ├── app/
+│   │   ├── routes/              # API endpoints
+│   │   ├── services/            # Finance logic, NLP, chat pipeline
+│   │   └── models.py            # SQLAlchemy ORM models
+│   └── .env                     # DATABASE_URL (not committed)
+│
+├── logbot/
+│   ├── prisma_backend/          # LogBot FastAPI service
+│   │   ├── routers/             # API endpoints
+│   │   └── services/            # Chat pipeline, NLP, session management
+│   ├── prisma_forecast/         # ML pipeline (LightGBM + ETS)
+│   │   └── src/
+│   ├── core/                    # Shared DB engine and ORM models
+│   └── .env                     # DATABASE_URL (not committed)
+│
+├── hivenet-unified/             # React SPA (Vite + Tailwind CSS v4)
+│   └── src/
+│       ├── bots/                # Per-bot pages and API clients
+│       │   ├── finbot/
+│       │   ├── logbot/
+│       │   └── hrbot/
+│       └── components.jsx       # Shared UI components
+│
+└── README.md
+```

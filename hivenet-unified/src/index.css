@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-fb-bg:          #0d0d18;
+  --color-fb-card:        #13131f;
+  --color-fb-card2:       #1a1a2e;
+  --color-fb-border:      #252538;
+  --color-fb-sidebar:     #0a0a14;
+  --color-fb-sidebar-bg:  #0a0a14;
+  --color-fb-header:      #0a0a14;
+  --color-fb-accent:      #e3aa0d;
+  --color-fb-accent-dim:  #e3aa0d22;
+  --color-fb-green:       #3ecf8e;
+  --color-fb-green-dim:   #3ecf8e18;
+  --color-fb-red:         #e05555;
+  --color-fb-red-dim:     #e0555518;
+  --color-fb-blue:        #4c9eff;
+  --color-fb-blue-dim:    #4c9eff18;
+  --color-fb-purple:      #9966ff;
+  --color-fb-text:        #e2e2f0;
+  --color-fb-muted:       #6b6b88;
+  --color-fb-dim:         #3a3a55;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+body { background: #0d0d18; font-family: 'Inter', sans-serif; color: #e2e2f0; margin: 0; transition: background 0.35s ease, color 0.25s ease; }
+
+/* ── Theme toggle icon spin ───────────────────────────────────────── */
+@keyframes iconSpin {
+  from { transform: rotate(-60deg) scale(0.7); opacity: 0; }
+  to   { transform: rotate(0deg)   scale(1);   opacity: 1; }
+}
+.theme-icon { display: flex; animation: iconSpin 0.22s ease; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #13131f; }
+::-webkit-scrollbar-thumb { background: #252538; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a55; }
+
+.card-glass {
+  background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
+}
+body:not(.light) aside .card-glass,
+body:not(.light) header .card-glass {
+  background: transparent;
+}
+
+.sidebar-active { background: var(--color-fb-accent); color: var(--color-fb-sidebar); }
+.sidebar-item { transition: background 0.15s, color 0.15s; }
+.sidebar-item:hover { background: color-mix(in srgb, var(--color-fb-accent) 12%, transparent); color: var(--color-fb-accent); }
+
+.btn-primary { background: var(--color-fb-accent); color: var(--color-fb-sidebar); font-weight: 600; transition: background 0.3s ease, color 0.3s ease, opacity 0.15s, transform 0.1s; }
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-ghost { background: transparent; border: 1px solid var(--color-fb-border); color: var(--color-fb-muted); transition: border-color 0.15s, color 0.15s; }
+.btn-ghost:hover { border-color: var(--color-fb-accent); color: var(--color-fb-accent); }
+
+.fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+input, select, textarea { outline: none; }
+input::placeholder { color: #3a3a55; }
+.drag-over { border-color: var(--color-fb-accent) !important; background: var(--color-fb-accent-dim) !important; }
+.chat-bubble-bot { background: var(--color-fb-card2); border: 1px solid var(--color-fb-border); }
+.chat-bubble-user { background: var(--color-fb-accent-dim); border: 1px solid color-mix(in srgb, var(--color-fb-accent) 25%, transparent); }
+
+/* ── Light theme overrides ────────────────────────────────────────── */
+body.light {
+  background: #f4f4f0;
+  color: #1a1828;
+  --color-fb-bg:          #f4f4f0;
+  --color-fb-card:        #ffffff;
+  --color-fb-card2:       #eceae6;
+  --color-fb-border:      #d8d6d0;
+  --color-fb-sidebar:     #1e1c28;
+  --color-fb-sidebar-bg:  #ffffff;
+  --color-fb-header:      #ffffff;
+  --color-fb-accent:      #e3aa0d;
+  --color-fb-accent-dim:  #e3aa0d22;
+  --color-fb-green:       #2ea870;
+  --color-fb-green-dim:   #2ea87018;
+  --color-fb-red:         #c94040;
+  --color-fb-red-dim:     #c9404018;
+  --color-fb-blue:        #2e7dd4;
+  --color-fb-blue-dim:    #2e7dd418;
+  --color-fb-text:        #1a1828;
+  --color-fb-muted:       #6b6b88;
+  --color-fb-dim:         #9898b0;
+}
+body.light .card-glass {
+  background: linear-gradient(135deg, rgba(0,0,0,0.03) 0%, rgba(0,0,0,0.01) 100%);
+}
+body.light ::-webkit-scrollbar-track { background: #eceae6; }
+body.light ::-webkit-scrollbar-thumb { background: #d8d6d0; }
+body.light input::placeholder { color: #9898b0; }
+
+/* ── Auth page animations ────────────────────────────────────────── */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.slide-up { animation: slideUp 0.35s ease; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+.shake { animation: shake 0.35s ease; }
+
+/* Strength bar segments */
+.strength-seg { height: 3px; border-radius: 2px; transition: background 0.25s; }
